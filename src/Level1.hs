@@ -96,4 +96,4 @@ instance Foldable Tree where
 wordCount :: [String] -> Map String Int
 wordCount xs = xs
   & E.tokens
-  & foldr (\k m -> insertWith (+) k 1 m) empty
+  & foldl' (\m k -> insertWith (+) k 1 m) empty

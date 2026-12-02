@@ -85,4 +85,13 @@ buildInvertedIndex docs = docs
 -- можно указать несколько файлов, чтобы сравнить частоты в них.
 
 findMostRelevant :: Index -> String -> Maybe String
-findMostRelevant = todo "3.3"
+findMostRelevant idx s = case Map.lookup s idx of
+  Nothing -> Nothing
+  Just (node :| nodes) -> Just $ docName $ idxDocument mnDoc
+    where
+      mnDoc = foldr comp node nodes
+      comp x y = if idxFrequency x /= idxFrequency y then
+          if idxFrequency x > idxFrequency y then x else y
+        else
+          if docName (idxDocument x) < docName (idxDocument y) then x else y
+  
