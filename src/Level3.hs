@@ -9,6 +9,7 @@ import Data.Map qualified as Map
 import Level1 (wordCount)
 import MetaUtils (todo)
 
+import Examples qualified as E
 
 -- 3.1. Дерево «левый ребёнок, правый сосед». Непустой корневой
 -- сосед тоже принадлежит первому уровню. Обход — по уровням (BFS),
@@ -30,7 +31,7 @@ instance Foldable NeighborTree where
       go [] [] = mempty
       go [] pending = go (reverse pending) []
       go (NLeaf : ts) pending = go ts pending
-      go (NNode x child sibling : ts) pending = todo "3.1 шаг BFS"
+      go (NNode x child sibling : ts) pending = f x <> go (sibling : ts) (child : pending)
 
 
 -- 3.2. Инвертированный индекс: слово -> непустой список документов.
@@ -57,8 +58,19 @@ data IndexNode = IndexNode
 type Index = Map String (NonEmpty IndexNode)
 
 buildInvertedIndex :: [Document] -> Index
-buildInvertedIndex = todo "3.2"
+buildInvertedIndex docs = docs
+  & foldr addAllwords Map.empty
+  where
+    addAllwords doc idx = Map.foldrWithKey (addToIdx doc sz) idx curWc
+      where
+        curWc = wordCount $ docContent doc
+        sz = fromIntegral $ sum curWc
 
+    addToIdx doc sz k v idx = Map.insertWith (<>) k (mkIdxNode doc sz v :| []) idx 
+
+    mkIdxNode doc sz v = IndexNode { idxDocument = doc, idxFrequency = freq }
+      where
+        freq = (fromIntegral v) / sz
 
 -- 3.3. Верните имя документа с наибольшей частотой данного слова.
 -- При равной частоте выберите лексикографически наименьшее имя.
